@@ -7,11 +7,24 @@ const RUN_ID = crypto.randomUUID().slice(0, 8);
 export const ROUND_ROBIN = process.argv.includes("--round-robin");
 export const SINGLE_NODE = process.argv.includes("--single-node");
 
+// Provision an API key from the first node's admin endpoint.
+// All nodes share keys via gossip, so one create is enough.
+const credResponse = await fetch(`http://localhost:${PORTS[0]}/admin/keys`, {
+  method: "POST",
+});
+
+if (!credResponse.ok) {
+  throw new Error(`Failed to create API key: ${credResponse.status} ${await credResponse.text()}`);
+}
+
+const creds: { access_key_id: string; secret_access_key: string } =
+  await credResponse.json();
+
 const clients = PORTS.map(
   (port) =>
     new S3Client({
-      accessKeyId: "test",
-      secretAccessKey: "test",
+      accessKeyId: creds.access_key_id,
+      secretAccessKey: creds.secret_access_key,
       endpoint: `http://localhost:${port}`,
       bucket: "mybucket",
     }),
@@ -66,8 +79,8 @@ export function makeClient(port?: number) {
     return idx >= 0
       ? clients[idx]!
       : new S3Client({
-          accessKeyId: "test",
-          secretAccessKey: "test",
+          accessKeyId: creds.access_key_id,
+          secretAccessKey: creds.secret_access_key,
           endpoint: `http://localhost:${port}`,
           bucket: "mybucket",
         });

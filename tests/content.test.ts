@@ -14,10 +14,12 @@ describe("Content edge cases", () => {
   test("1 byte body", async () => {
     const key = tracked(randomKey("content"));
 
-    await client.write(key, "x");
+    const byte = String.fromCharCode(Math.floor(Math.random() * 94) + 33);
+
+    await client.write(key, byte);
     const result = await client.file(key).text();
 
-    expect(result).toBe("x");
+    expect(result).toBe(byte);
   });
 
   test.each([
@@ -41,7 +43,7 @@ describe("Content edge cases", () => {
   test("explicit content-type is preserved", async () => {
     const key = tracked(randomKey("content"));
 
-    await client.write(key, '{"a":1}', { type: "application/json" });
+    await client.write(key, JSON.stringify({ a: 1, nonce: crypto.randomUUID() }), { type: "application/json" });
     const stat = await client.file(key).stat();
 
     expect(stat.type).toContain("application/json");

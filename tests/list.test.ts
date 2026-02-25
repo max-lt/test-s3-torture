@@ -7,7 +7,7 @@ describe("List objects", () => {
 
     for (let i = 0; i < 5; i++) {
       const key = tracked(prefix + `item-${i}`);
-      await client.write(key, `value-${i}`);
+      await client.write(key, `value-${i}-${crypto.randomUUID()}`);
     }
 
     const result = await client.list({ prefix });
@@ -20,7 +20,7 @@ describe("List objects", () => {
 
     for (let i = 0; i < 5; i++) {
       const key = tracked(prefix + `page-${i}`);
-      await client.write(key, `v-${i}`);
+      await client.write(key, `v-${i}-${crypto.randomUUID()}`);
     }
 
     const page1 = await client.list({ prefix, maxKeys: 2 });

@@ -8,7 +8,7 @@ describe("Concurrency", () => {
 
     for (let i = 0; i < 50; i++) {
       keys.push(tracked(randomKey("conc")));
-      values.push(`value-${i}`);
+      values.push(`value-${i}-${crypto.randomUUID()}`);
     }
 
     await Promise.all(keys.map((key, i) => client.write(key, values[i]!)));
@@ -24,7 +24,7 @@ describe("Concurrency", () => {
 
   test("10 parallel PUTs on same key — GET returns one of them", async () => {
     const key = tracked(randomKey("conc"));
-    const values = Array.from({ length: 10 }, (_, i) => `race-${i}`);
+    const values = Array.from({ length: 10 }, (_, i) => `race-${i}-${crypto.randomUUID()}`);
 
     await Promise.all(values.map((v) => client.write(key, v)));
 
@@ -34,7 +34,7 @@ describe("Concurrency", () => {
 
   test("10 parallel GETs on same object", async () => {
     const key = tracked(randomKey("conc"));
-    const body = "read-me-many-times";
+    const body = `read-me-${crypto.randomUUID()}`;
     await client.write(key, body);
 
     const results = await Promise.all(

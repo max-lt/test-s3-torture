@@ -38,7 +38,7 @@ describe("Multi-node consistency", () => {
 
   test("PUT on node 4821, GET from all other nodes", async () => {
     const key = tracked(randomKey("multi"));
-    const body = "distributed-read";
+    const body = `distributed-${crypto.randomUUID()}`;
 
     await clients[0]!.client.write(key, body);
 
@@ -51,7 +51,7 @@ describe("Multi-node consistency", () => {
   test("PUT on each node, GET from another", async () => {
     for (let i = 0; i < clients.length; i++) {
       const key = tracked(randomKey("multi"));
-      const body = `from-node-${clients[i]!.port}`;
+      const body = `from-node-${clients[i]!.port}-${crypto.randomUUID()}`;
       const writerPort = clients[i]!.port;
       const readerIdx = (i + 1) % clients.length;
       const readerPort = clients[readerIdx]!.port;

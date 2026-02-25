@@ -4,7 +4,7 @@ import { client, tracked, randomKey, randomBytes } from "../helpers";
 describe("Basic CRUD", () => {
   test("PUT + GET roundtrip (text)", async () => {
     const key = tracked(randomKey("crud"));
-    const body = "Hello Shoal!";
+    const body = `Hello Shoal ${crypto.randomUUID()}`;
 
     await client.write(key, body);
     const result = await client.file(key).text();
@@ -14,7 +14,7 @@ describe("Basic CRUD", () => {
 
   test("PUT + GET roundtrip (JSON)", async () => {
     const key = tracked(randomKey("crud"));
-    const data = { name: "shoal", version: 1, nested: { ok: true } };
+    const data = { name: "shoal", version: 1, nested: { ok: true }, nonce: crypto.randomUUID() };
 
     await client.write(key, JSON.stringify(data), { type: "application/json" });
     const result = await client.file(key).json();
@@ -34,7 +34,7 @@ describe("Basic CRUD", () => {
 
   test("DELETE removes the object", async () => {
     const key = randomKey("crud");
-    await client.write(key, "to-delete");
+    await client.write(key, `to-delete-${crypto.randomUUID()}`);
 
     await client.delete(key);
 
@@ -44,7 +44,7 @@ describe("Basic CRUD", () => {
 
   test("EXISTS returns true for existing object", async () => {
     const key = tracked(randomKey("crud"));
-    await client.write(key, "exists-test");
+    await client.write(key, `exists-${crypto.randomUUID()}`);
 
     const exists = await client.exists(key);
     expect(exists).toBe(true);
@@ -57,7 +57,7 @@ describe("Basic CRUD", () => {
 
   test("STAT returns size, etag, type", async () => {
     const key = tracked(randomKey("crud"));
-    const body = "stat-me";
+    const body = `stat-${crypto.randomUUID()}`;
     await client.write(key, body, { type: "text/plain" });
 
     const stat = await client.file(key).stat();
@@ -70,10 +70,13 @@ describe("Basic CRUD", () => {
   test("Overwrite returns latest value", async () => {
     const key = tracked(randomKey("crud"));
 
-    await client.write(key, "first");
-    await client.write(key, "second");
+    const first = `first-${crypto.randomUUID()}`;
+    const second = `second-${crypto.randomUUID()}`;
+
+    await client.write(key, first);
+    await client.write(key, second);
 
     const result = await client.file(key).text();
-    expect(result).toBe("second");
+    expect(result).toBe(second);
   });
 });
